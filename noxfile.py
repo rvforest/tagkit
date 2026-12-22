@@ -12,6 +12,10 @@ FORMAT_TAG = "format"
 DOCS_TAG = "docs"
 CLEAN_TAG = "clean"
 
+# The docs dependencies (Sphinx 9.2+ and Docutils 0.23+) require Python 3.13+,
+# so every session that installs the docs group runs on Python 3.13.
+DOCS_PYTHON = "3.13"
+
 nox.options.sessions = ["lint", "format", "types", "test"]
 
 # ==================== CHECKS ====================
@@ -70,14 +74,14 @@ def doctest(session: nox.Session) -> None:
     session.notify("doctest_docs")
 
 
-@nox.session(venv_backend="uv", tags=[TEST_TAG])
+@nox.session(venv_backend="uv", tags=[TEST_TAG], python=DOCS_PYTHON)
 def doctest_docstrings(session: nox.Session) -> None:
     """Run doctests in Python modules (docstrings)."""
     _run_install(session, groups=["main", "dev", "docs"])
     session.run("pytest", "--doctest-modules", "src/tagkit/", *session.posargs)
 
 
-@nox.session(venv_backend="uv", tags=[TEST_TAG])
+@nox.session(venv_backend="uv", tags=[TEST_TAG], python=DOCS_PYTHON)
 def doctest_docs(session: nox.Session) -> None:
     """Run doctests in documentation files."""
     _run_install(session, groups=["main", "dev", "docs"])
@@ -142,7 +146,7 @@ def diff_coverage(session: nox.Session) -> None:
 # ==================== DOCUMENTATION ====================
 
 
-@nox.session(venv_backend="uv", tags=[DOCS_TAG])
+@nox.session(venv_backend="uv", tags=[DOCS_TAG], python=DOCS_PYTHON)
 def docs(session: nox.Session) -> None:
     """Build the documentation."""
     _run_install(session, groups=["main", "docs"])
@@ -151,7 +155,7 @@ def docs(session: nox.Session) -> None:
     print("Documentation built.")
 
 
-@nox.session(venv_backend="uv", tags=[DOCS_TAG])
+@nox.session(venv_backend="uv", tags=[DOCS_TAG], python=DOCS_PYTHON)
 def livedocs(session: nox.Session) -> None:
     """Sphinx autobuild"""
     _run_install(session, groups=["docs"])
